@@ -97,7 +97,7 @@ li::marker{color:var(--green);font-weight:600}
 <label class="wide">原仓库编号<span>Existing repository ID · 选填</span><input id="original" placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>首次收录可留空。同一软件的不同版本填写最初的仓库编号，保留旧记录。</small></label>
 <label class="wide">软件仓库<b>*</b><span>Repository · 自动生成</span><input name="repository_url" readonly placeholder="https://github.com/VERSIONICS/…"></label>
 <label class="wide">固定版本链接<b class="archive-only">*</b><span>Release URL</span><input name="release_url" type="url" placeholder="https://github.com/VERSIONICS/…/releases/tag/…" spellcheck="false"><small>填写该版本的固定链接，保留此前的版本标签和附件。</small></label>
-<label>软件 DOI<b class="archive-only">*</b><input name="software_doi" placeholder="10.…/…" spellcheck="false"></label>
+<label>软件 DOI<span>选填，未分配时留空</span><input name="software_doi" spellcheck="false"></label>
 <label>软件许可<b class="archive-only">*</b><span>License</span><input name="license" placeholder="以软件实际许可为准"></label>
 <label class="wide">关键词<span>Keywords</span><input name="keywords" placeholder="多个词可用英文分号分隔"></label>
 <label class="wide">软件简介<span>Summary</span><textarea name="summary" rows="3" placeholder="简述用途、主要功能与适用场景"></textarea></label>
@@ -177,7 +177,6 @@ function errorOf(r){
  if(isArchive(r)){
   if(paperFields.some(k=>r[k]!==''))return ['article_title','软件存档中的论文信息、单位和 ORCID 必须留空。'];
   if(!r.release_url.trim())return ['release_url','请填写固定版本链接。'];
-  if(!r.software_doi.trim())return ['software_doi','请填写该版本的软件 DOI。'];
   if(!r.license.trim())return ['license','请填写软件许可。'];
   if(!r.authors.replace(/;|\s/g,''))return ['authors','请按软件署名填写开发者。'];
   return null;
@@ -194,7 +193,7 @@ function refresh(){
  const r=read();field('repository_url').value=r.repository_url;
  form.className=isArchive(r)?'archive':'';
  for(const k of paperFields)field(k).disabled=isArchive(r);
- for(const k of ['license','release_url','software_doi'])field(k).required=isArchive(r);
+ for(const k of ['license','release_url'])field(k).required=isArchive(r);
  get('filename').textContent=(idPattern.test(r.id)?r.id:'VERSIONICS-YYYY-NNNN')+'.json';
  get('title').textContent=[r.software_name,r.version].filter(Boolean).join(' · ')||'软件名称 · 版本';
  get('citation').textContent=isArchive(r)?['Software archive',r.authors,r.software_doi,r.release_date].filter(Boolean).join('\n'):[r.authors,r.article_title,r.article_doi||r.article_url,r.release_date].filter(Boolean).join('\n')||'关联论文和署名将在此显示。';

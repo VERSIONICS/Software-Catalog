@@ -14,7 +14,7 @@ For offline search, download and extract the repository ZIP. Open `index.html` a
 
 ## Choose a record type
 
-- For a standalone release, select **仅存档软件版本 · Software archive**. Enter the software creators, version-specific software DOI, license and fixed GitHub Release URL. Export adds `record_type` with the value `software_archive` to the 16 standard fields. The editor leaves the article title, article DOI, article URL, affiliations and ORCIDs empty. Check the summary, keywords and assets for private information.
+- For a standalone release, select **仅存档软件版本 · Software archive**. Enter the software creators, license and fixed GitHub Release URL. If this version has a software DOI, enter it in `software_doi`. Otherwise leave the field empty. You can add the DOI later using the same record ID. Export adds `record_type` with the value `software_archive` to the 16 standard fields. The editor leaves the article title, article DOI, article URL, affiliations and ORCIDs empty. Check the summary, keywords and assets for private information.
 - For a published paper, leave the checkbox clear. Use the 16 standard fields, including the paper title and its DOI or public URL.
 
 ## Add or update an entry

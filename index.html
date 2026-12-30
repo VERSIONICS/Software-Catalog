@@ -73,7 +73,6 @@ function errorOf(r){
  if(isArchive(r)){
   if(paperFields.some(k=>r[k]!==''))return ['article_title','软件存档中的论文信息、单位和 ORCID 必须留空。'];
   if(!r.release_url.trim())return ['release_url','请填写固定版本链接。'];
-  if(!r.software_doi.trim())return ['software_doi','请填写该版本的软件 DOI。'];
   if(!r.license.trim())return ['license','请填写软件许可。'];
   if(!r.authors.replace(/;|\s/g,''))return ['authors','请按软件署名填写开发者。'];
   return null;
