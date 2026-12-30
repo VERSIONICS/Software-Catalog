@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Research Software Repository · VERSIONICS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122e43;background:#f3f6f8;font:16px/1.6 system-ui,sans-serif}
+header{background:#112d42;color:white}main,header>div,footer{width:min(1050px,92%);margin:auto}nav,.controls,.line{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding:23px 0 17px;border-bottom:1px solid #35556a}
+.brand{display:flex;align-items:center;gap:10px;font:bold 19px Arial,sans-serif;letter-spacing:2px}
+h1{font:normal clamp(31px,4vw,48px)/1.14 Georgia,serif;letter-spacing:-.018em;margin:35px 0 15px}
+header p{color:#cce0e7;margin:0;padding-bottom:31px}
+a{color:#006a5b;font-weight:550;text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{color:#8fedce;font-size:14px}
+.controls{padding:25px 0 14px;align-items:flex-end}
+label{display:block;font-size:13px;font-weight:650}.query{flex:1 0 min(315px,100%)}
+input,select,button{font:inherit;font-size:15px;min-height:46px;padding:10px 13px;border-radius:7px;border:1px solid #bacbd5;color:#14344b;background:#fff;margin-top:4px}
+input{width:100%}select{display:block;min-width:120px}button{cursor:pointer}button:hover{background:#effef9;color:#006a5b}button.action{background:#006858;color:#fff}button.action:hover{background:#034d40}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #36aa98;outline-offset:2px}
+#status,footer,small{font-size:14px;color:#53697b}#status{margin:4px 0 15px;overflow-wrap:anywhere}#status.warn{color:#953412}
+article,.empty{padding:25px;border:1px solid #d6e1e9;border-radius:10px;margin:0 0 14px;background:#fff;overflow-wrap:anywhere}
+.empty{padding:40px 24px;text-align:center}
+.empty p{margin:6px auto;color:#53697b;max-width:640px}
+h2{font-size:22px;margin:6px 0 0}h3{font:normal 21px/1.42 Georgia,serif;margin:17px 0 1px}
+code{font-size:13px;color:#006858}article p{margin:5px 0 10px}article a{font-size:14px}article .links{display:flex;flex-wrap:wrap;gap:7px 25px;border-top:1px solid #dae4e9;padding-top:13px;margin-top:17px}
+details{margin:12px 0;font-size:14px}summary{cursor:pointer;color:#436077}
+footer{margin:28px auto 36px;border-top:1px solid #cddce3;padding-top:16px}
+@media(max-width:580px){.controls{gap:10px}.controls button{flex:1}nav a{font-size:13px}article{padding:18px}h1{margin:24px 0 12px}}
+</style></head>
+<body>
+<header><div><nav><div class="brand"><svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><path d="M0 2h7l8 15L23 2h7L16 27h-2z" fill="#79e4c6"/><path d="M10 2h10l-5 9z" fill="white"/></svg>VERSIONICS</div><a href="./editor.html">编辑录入 ↗</a></nav>
+<h1>Research Software Repository</h1><p>Find the software version behind a VERSIONICS article, its source code and its citation.</p></div></header>
+<main>
+<div class="controls">
+<label class="query">Search the catalog<input type="search" id="q" placeholder="Software, article, author, keyword, DOI or ID" autocomplete="off"></label>
+<label>Release year<select id="year"><option value="">All years</option></select></label>
+<button class="action" id="open" type="button">导入本地记录</button>
+<input type="file" multiple accept=".json,application/json" id="files" hidden>
+<button id="reset" type="button">Reset</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="list" aria-label="Search results"></section><button id="more" hidden>Show more</button>
+<noscript>Enable JavaScript for local search. The catalog records can also be read in the records folder.</noscript>
+</main>
+<footer><a href="https://scientara.org/vsn/home">Journal</a> · <a href="https://github.com/VERSIONICS/Software-Catalog">GitHub</a> · <a href="https://github.com/VERSIONICS/Software-Catalog/blob/main/EDITOR.zh-CN.md">编辑说明</a><br>Open one or more JSON files to search a local collection. Local files stay in this tab. Reload to clear them. · 选择 JSON 文件可离线检索，不会上传。</footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const keys=['id','software_name','version','authors','orcids','affiliations','article_title','article_doi','article_url','repository_url','release_url','software_doi','license','release_date','keywords','summary'];
+const idPattern=/^VERSIONICS-20\d{2}-\d{4}$/,doiPattern=/^10\.\d{4,9}\/\S+$/i;
+const prefix='https://github.com/VERSIONICS/';
+const repoFor=id=>idPattern.test(id)?prefix+id:'';
+function tagURL(s,repo){
+ if(!checkURL(s)||!s.startsWith(repo+'/releases/tag/')||/[?#]/.test(s))return false;
+ const tag=s.slice((repo+'/releases/tag/').length);
+ return !!tag&&!tag.endsWith('/')&&new URL(s).pathname.startsWith(new URL(repo).pathname+'/releases/tag/')&&!tag.split('/').some(t=>/^([.]|%2e){1,2}$/i.test(t));
+}
+function checkURL(s){
+ if(!/^https:\/\/[^/]/i.test(s)||/[\s\\]/.test(s))return false;
+ try{const u=new URL(s);return !!u.hostname&&!u.username&&!u.password}catch{return false}
+}
+function errorOf(r){
+ if(!idPattern.test(r.id))return ['id','请填写 VERSIONICS-20XX-四位序号 形式的编号。'];
+ if(!r.software_name)return ['software_name','请填写软件名称。'];
+ if(!r.version)return ['version','请填写软件版本号。'];
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(r.release_date)||r.release_date.startsWith('0000')||!Number.isFinite(Date.parse(r.release_date))||new Date(r.release_date).toISOString().slice(0,10)!==r.release_date)return ['release_date','请选择有效的版本发布日期。'];
+ if(!r.repository_url||r.repository_url!==repoFor(r.repository_url.slice(prefix.length)))return ['repository_url','请核对原仓库编号，格式为 VERSIONICS-20XX-四位序号。'];
+ if(r.release_url&&!tagURL(r.release_url,r.repository_url))return ['release_url','请粘贴本仓库的固定版本链接，地址应包含 /releases/tag/ 和具体标签。'];
+ if(r.software_doi&&!doiPattern.test(r.software_doi))return ['software_doi','请核对软件 DOI，格式为 10.四至九位数字/后缀。'];
+ if(!r.article_title)return ['article_title','请填写论文题名。'];
+ if(!r.article_doi&&!r.article_url)return ['article_doi','论文 DOI 和论文网址至少填写一项。'];
+ if(r.article_doi&&!doiPattern.test(r.article_doi))return ['article_doi','请核对论文 DOI，格式为 10.四至九位数字/后缀。'];
+ if(r.article_url&&!checkURL(r.article_url))return ['article_url','论文网址应为完整的 HTTPS 网址。'];
+ if(!r.authors||!r.authors.replace(/;|\s/g,''))return ['authors','请按署名顺序填写作者。'];
+ return null;
+}
+
+let all=[],message='',limit=25,epoch=0;
+const node=(tag,s)=>{let n=document.createElement(tag);n.textContent=s;return n};
+function link(parent,name,url){
+ if(!checkURL(url))return;
+ const a=node('a',name);a.href=url;a.rel='noopener noreferrer';a.target='_blank';parent.append(a)
+}
+const doiUrl=d=>'https://doi.org/'+encodeURIComponent(d).replace(/%2F/g,'/');
+function card(r){
+ const a=node('article',''),top=node('div','');top.className='line';
+ top.append(node('code',r.id),node('small','Released '+r.release_date));a.append(top,node('h2',r.software_name+' · '+r.version));
+ if(r.summary)a.append(node('p',r.summary));
+ a.append(node('h3',r.article_title),node('p',r.authors));
+ if(r.article_doi)a.append(node('small','Article DOI · '+r.article_doi));
+ const extra=node('details','');extra.append(node('summary','Record details'));
+ for(const [name,k] of [['ORCID','orcids'],['Affiliations','affiliations'],['Keywords','keywords'],['License','license'],['Software DOI','software_doi']])if(r[k])extra.append(node('p',name+' · '+r[k]));
+ if(extra.children.length>1)a.append(extra);
+ const links=node('div','');links.className='links';
+ link(links,'Repository ↗',r.repository_url);link(links,'Release ↗',r.release_url);
+ link(links,'Article ↗',r.article_url||doiUrl(r.article_doi));if(r.software_doi)link(links,'Software DOI ↗',doiUrl(r.software_doi));a.append(links);return a
+}
+function draw(){
+ const q=el('q').value.toLowerCase().trim().split(/\s+/),year=el('year').value;
+ const matches=all.filter(r=>r.release_date.startsWith(year)&&q.every(t=>Object.values(r).join(' ').toLowerCase().includes(t)));
+ el('status').textContent=matches.length+' of '+all.length+' records · '+message;
+ el('list').replaceChildren(...matches.slice(0,limit).map(card));el('more').hidden=matches.length<=limit;
+ if(!matches.length){
+  const box=node('div','');box.className='empty';
+  box.append(node('h2',all.length?'No matching records':message==='Published catalog'?'No releases have been published yet':'No records loaded'),node('p',all.length?'Try another term or clear the year filter.':message==='Published catalog'?'Each catalog entry will link the article to its reviewed software version.':'Open catalog JSON files here, or use 编辑录入 to prepare the first record.'));el('list').append(box)
+ }
+}
+function reset(){limit=25;el('q').value='';el('year').value='';draw()}
+async function load(entries,source,run){
+ const good=new Map(),bad=[],conflict=new Set();let pos=0;
+ async function worker(){
+  while(pos<entries.length&&epoch===run){
+   let e=entries[pos++];
+   try{
+    const r=JSON.parse(await e.text());
+    if(!r||Array.isArray(r)||Object.keys(r).length!==keys.length||keys.some(k=>typeof r[k]!=='string')||errorOf(r)||e.name!==r.id+'.json')throw Error();
+    if(good.has(r.id)||conflict.has(r.id)){good.delete(r.id);conflict.add(r.id);throw Error()}
+    good.set(r.id,r)
+   }catch{bad.push(e.name)}
+  }
+ }
+ await Promise.all(Array.from({length:6},worker));if(epoch!==run)return;
+ all=[...good.values()].sort((a,b)=>b.release_date.localeCompare(a.release_date)||a.id.localeCompare(b.id));
+ message=source+(bad.length?' · Invalid, unreadable or duplicate records omitted: '+[...new Set(bad)].slice(0,5).join(', '):'');
+ el('status').className=bad.length?'warn':'';
+ let y=el('year');y.replaceChildren(new Option('All years',''));
+ for(const yr of new Set(all.map(r=>r.release_date.slice(0,4))))y.add(new Option(yr,yr));
+ reset()
+}
+el('open').onclick=()=>el('files').click();
+el('files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length)load(files,'Local selection',++epoch)};
+el('reset').onclick=reset;el('year').onchange=el('q').oninput=()=>{limit=25;draw()};el('more').onclick=()=>{limit+=25;draw()};
+async function init(){
+ if(location.protocol==='file:'){message='Offline collection · 离线检索';draw();return}
+ const run=++epoch;el('status').textContent='Loading records…';
+ async function readFile(path){const r=await fetch('./'+path,{credentials:'omit',redirect:'error'});if(!r.ok)throw Error();return r.text()}
+ try{
+  const files=(await readFile('directory.txt')).trim().split(/\s+/).filter(Boolean);
+  if(files.some(f=>!/^\/records\/VERSIONICS-20\d{2}-\d{4}\.json$/.test(f)))throw Error();
+  await load(files.map(f=>({name:f.slice(9),text:()=>readFile(f.slice(1))})),'Published catalog',run)
+ }catch{if(epoch===run){message='The public index is unavailable. Open local records to continue.';el('status').className='warn';draw()}}
+}
+init();
+</script>
+</body></html>

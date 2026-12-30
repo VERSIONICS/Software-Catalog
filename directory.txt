@@ -1,0 +1,5 @@
+---
+layout: null
+---
+{% for f in site.static_files %}{% assign folder = f.path | slice: 0, 9 %}{% if f.extname == ".json" and folder == "/records/" %}/records/{{ f.name }}
+{% endif %}{% endfor %}

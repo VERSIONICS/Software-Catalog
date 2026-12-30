@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="referrer" content="no-referrer">
+<title>软件与论文录入 · VERSIONICS</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f45;--quiet:#50657a;--border:#d6e0e7;--green:#016858;--red:#a2292e}
+body{margin:0;color:var(--ink);background:#f3f6f8;font:15px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+h1,h2,h3,p{margin:0}a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:3px}
+.top{background:#112d42;color:white}
+.wrap{margin:auto;width:min(1170px,93%)}
+.brand,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{padding:18px 0}
+.mark{display:flex;align-items:center;gap:10px;font:bold 19px/1.5 Arial,sans-serif;letter-spacing:2px}
+.mark span{margin-left:8px;padding-left:18px;border-left:1px solid #5f7c91;color:#c3d6e3;font:13px/1.4 system-ui;letter-spacing:.3px}
+.offline{color:#abefda;font-size:13px}.offline:before{content:"";width:8px;height:8px;display:inline-block;margin-right:8px;border-radius:50%;background:#6ce5b9}
+.intro{margin:28px 0 22px}
+h1{font-size:clamp(23px,3vw,30px);letter-spacing:.02em}
+h2{font-size:18px;display:flex;align-items:center;gap:12px}
+h3{font-size:15px;margin-bottom:8px}
+.num{font:600 14px/1.5 ui-monospace,monospace;color:var(--green);background:#ddf3ee;border-radius:6px;padding:3px 7px}
+.muted,small{font-size:13px;color:var(--quiet);font-weight:400;display:block;line-height:1.65}
+.muted{margin-top:5px;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(315px,1fr);gap:22px;align-items:start;padding-bottom:38px}
+.card{background:white;border-radius:13px;border:1px solid var(--border);padding:23px;margin-bottom:18px;box-shadow:0 2px 5px #18405d05;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px 18px;margin-top:17px}
+.wide{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:14px;min-width:0}
+label span{font-weight:400;font-size:12px;color:var(--quiet);margin-left:5px}
+label b{color:var(--red);margin-left:3px}
+input,textarea,button{font:inherit;line-height:1.5;color:inherit}
+input,textarea{display:block;width:100%;padding:10px 11px;border:1px solid #b9c9d4;border-radius:7px;margin-top:5px;font-size:14px;font-weight:400;background:white;min-width:0}
+input::placeholder,textarea::placeholder{color:#6b7c8a}
+textarea{resize:vertical;min-height:70px}
+input:read-only{background:#f3f7f9;color:#486679;font-size:13px}
+:focus-visible{outline:3px solid #69cbba;outline-offset:2px}
+[aria-invalid=true]{border-color:var(--red);background:#fff7f5}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border:1px solid #c1ced7;background:white;cursor:pointer;border-radius:8px;font-size:14px;font-weight:600}
+button:hover{background:#eef6f5;border-color:#49867f}
+.primary{background:var(--green);border-color:var(--green);color:white;flex:1}
+.primary:hover{background:#04493f}
+aside{position:sticky;top:14px}
+.cover{border-top:4px solid var(--green);padding-top:19px}
+.flag{font-size:12px;font-weight:500;color:var(--green)}
+.filename,pre{font:13px/1.6 ui-monospace,Consolas,monospace;background:#f0f5f8;padding:10px;border-radius:6px}
+.filename{margin:15px 0 12px;display:block}
+#title{font-size:19px;line-height:1.4;margin-bottom:5px}
+#citation{font-size:14px;color:var(--quiet);white-space:pre-wrap}
+.actions{margin-top:18px;gap:9px}
+summary{cursor:pointer;margin-top:11px;color:var(--quiet);font-size:13px}
+pre{white-space:pre-wrap;margin:7px 0 0;max-height:210px;overflow:auto}
+#notice{margin:12px 0 0;color:var(--green);font-size:13px}
+#notice:empty{display:none}
+#notice.error{color:var(--red)}
+.steps{font-size:14px}
+ol{margin:12px 0;padding-left:1.35em}li{padding-left:3px;margin:0 0 10px}
+li::marker{color:var(--green);font-weight:600}
+.note{border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:#655026}
+#remote[hidden]{display:none}
+[hidden]{display:none!important}
+@media(max-width:860px){.layout{grid-template-columns:1fr;gap:0}aside{position:static}.brand .mark span{display:none}.wrap{width:min(94%,720px)}}
+@media(max-width:580px){.card{padding:17px}.grid{grid-template-columns:1fr;gap:14px}.intro{margin:17px 0}.mark{font-size:16px}.offline{font-size:11px}.brand{padding:15px 0}.intro button{padding:8px 12px}.actions button{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap brand">
+<div class="mark"><svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><path d="M0 2h7l8 15L23 2h7L16 27h-2z" fill="#79e4c6"/><path d="M10 2h10l-5 9z" fill="white"/></svg>VERSIONICS <span>Research Software Repository</span></div>
+<div class="offline">仅在本地处理</div>
+</div></header>
+<main class="wrap">
+<div class="line intro">
+<div><h1>软件与论文录入</h1><p class="muted">每篇评审论文对应一个软件版本和一条目录记录。带 * 的项目必填，论文 DOI 和网址至少填写一项。</p></div>
+<button type="button" id="open"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 16v5h18v-5M12 3v13m-5-5 5 5 5-5"/></svg>导入已有 JSON</button>
+<input type="file" id="importer" accept=".json,application/json" hidden>
+</div>
+<div class="layout">
+<form id="entry" autocomplete="off" novalidate>
+<section class="card"><h2><span class="num">01</span>软件信息</h2>
+<div class="grid">
+<label>收录编号<b>*</b><span>ID</span><input name="id" required placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>更正原记录时保留编号。新论文请使用新编号。</small></label>
+<label>软件名称<b>*</b><span>Software name</span><input name="software_name" required></label>
+<label>版本号<b>*</b><span>Version</span><input name="version" required placeholder="例如 v1.0.0"></label>
+<label>版本发布日期<b>*</b><span>Release date</span><input type="date" name="release_date" required min="0001-01-01" max="9999-12-31"></label>
+<label class="wide">原仓库编号<span>Existing repository ID · 选填</span><input id="original" placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>首次收录可留空。若新论文评审了同一软件的新版本，填写最初的仓库编号，保留原论文记录。</small></label>
+<label class="wide">软件仓库<b>*</b><span>Repository · 自动生成</span><input name="repository_url" readonly placeholder="https://github.com/VERSIONICS/…"></label>
+<label class="wide">固定版本链接<span>Release URL</span><input name="release_url" type="url" placeholder="https://github.com/VERSIONICS/…/releases/tag/…" spellcheck="false"><small>填写论文对应的具体版本链接，保留此前的版本标签和附件。</small></label>
+<label>软件 DOI<input name="software_doi" placeholder="10.…/…" spellcheck="false"></label>
+<label>软件许可<span>License</span><input name="license" placeholder="以软件实际许可为准"></label>
+<label class="wide">关键词<span>Keywords</span><input name="keywords" placeholder="多个词可用英文分号分隔"></label>
+<label class="wide">软件简介<span>Summary</span><textarea name="summary" rows="3" placeholder="简述用途、主要功能与适用场景"></textarea></label>
+</div></section>
+<section class="card"><h2><span class="num">02</span>关联论文与作者</h2>
+<div class="grid">
+<label class="wide">论文题名<b>*</b><span>Article title</span><textarea name="article_title" rows="2" required></textarea></label>
+<label>论文 DOI<span>与论文网址二选一或全填</span><input name="article_doi" spellcheck="false" placeholder="10.…/…"></label>
+<label>论文网址<span>Article URL</span><input name="article_url" type="url" spellcheck="false" placeholder="https://"></label>
+<label class="wide">作者姓名<b>*</b><span>Authors</span><input name="authors" required placeholder="按论文署名顺序，用英文分号 ; 分隔"></label>
+<label class="wide">作者 ORCID<span>ORCID iDs</span><input name="orcids" placeholder="按作者顺序，用英文分号分隔"></label>
+<label class="wide">作者单位<span>Affiliations</span><input name="affiliations" placeholder="请按已公开的署名信息填写"></label>
+</div>
+</section>
+</form>
+<aside>
+<section class="card cover">
+<div class="line"><h2>目录预览</h2><span class="flag" id="status">待填写</span></div>
+<code class="filename" id="filename">VERSIONICS-YYYY-NNNN.json</code>
+<h3 id="title">软件名称 · 版本</h3>
+<p id="citation">关联论文和署名将在此显示。</p>
+<div class="actions"><button class="primary" id="download" type="button">下载记录</button><button type="button" id="copy">复制 JSON</button></div>
+<p id="notice" role="status" aria-live="polite"></p>
+<details id="expand"><summary>查看 JSON</summary><pre id="json"></pre></details>
+</section>
+<section class="card steps">
+<h3>主账户上传步骤</h3>
+<p class="muted">请先确认 VERSIONICS 组织及仓库已由本机构启用。<a href="./index.html">本地检索</a></p>
+<ol>
+<li>登录 GitHub，确认已进入 VERSIONICS 组织。通过 <a href="https://github.com/VERSIONICS/Software-Template" rel="noopener noreferrer" target="_blank">软件模板</a> 创建同编号仓库，或打开原仓库。<span id="remote" hidden> <a id="repo" target="_blank" rel="noopener noreferrer">打开软件仓库</a> · <a id="release" target="_blank" rel="noopener noreferrer">发布版本</a></span></li>
+<li>上传获准公开的代码和文档，通过 Releases 发布安装包。将对应标签的固定链接填入表单，下载记录。</li>
+<li>进入 <a href="https://github.com/VERSIONICS/Software-Catalog/upload/main/records" rel="noopener noreferrer" target="_blank">目录上传页</a>，选择 JSON 文件，核对文件名和内容，点击 <strong>Commit changes</strong>。更新时请去掉下载产生的重复编号后缀。</li>
+</ol>
+<p class="note">仅收录获准公开的元数据。未公开文稿、审稿材料和私人联系方式请留在受限系统。此页无自动保存或上传功能，生成记录后仍需在 GitHub 确认提交。</p>
+</section>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id),form=get('entry'),field=key=>form.elements.namedItem(key);
+const keys=['id','software_name','version','authors','orcids','affiliations','article_title','article_doi','article_url','repository_url','release_url','software_doi','license','release_date','keywords','summary'];
+const idPattern=/^VERSIONICS-20\d{2}-\d{4}$/,doiPattern=/^10\.\d{4,9}\/\S+$/i;
+const prefix='https://github.com/VERSIONICS/';
+const repoFor=id=>idPattern.test(id)?prefix+id:'';
+function tagURL(s,repo){
+ if(!checkURL(s)||!s.startsWith(repo+'/releases/tag/')||/[?#]/.test(s))return false;
+ const tag=s.slice((repo+'/releases/tag/').length);
+ return !!tag&&!tag.endsWith('/')&&new URL(s).pathname.startsWith(new URL(repo).pathname+'/releases/tag/')&&!tag.split('/').some(t=>/^([.]|%2e){1,2}$/i.test(t));
+}
+const normalizeDoi=s=>s.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');
+let changed=false;
+function read(){
+ const rec=Object.fromEntries(keys.map(k=>[k,field(k).value.trim()]));
+ rec.id=rec.id.toUpperCase();rec.repository_url=repoFor(get('original').value.trim().toUpperCase()||rec.id);
+ rec.authors=rec.authors.replace(/；/g,';');
+ for(const k of ['article_doi','software_doi'])rec[k]=normalizeDoi(rec[k]);
+ return rec;
+}
+function checkURL(s){
+ if(!/^https:\/\/[^/]/i.test(s)||/[\s\\]/.test(s))return false;
+ try{const u=new URL(s);return !!u.hostname&&!u.username&&!u.password}catch{return false}
+}
+function errorOf(r){
+ if(!idPattern.test(r.id))return ['id','请填写 VERSIONICS-20XX-四位序号 形式的编号。'];
+ if(!r.software_name)return ['software_name','请填写软件名称。'];
+ if(!r.version)return ['version','请填写软件版本号。'];
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(r.release_date)||r.release_date.startsWith('0000')||!Number.isFinite(Date.parse(r.release_date))||new Date(r.release_date).toISOString().slice(0,10)!==r.release_date)return ['release_date','请选择有效的版本发布日期。'];
+ if(!r.repository_url||r.repository_url!==repoFor(r.repository_url.slice(prefix.length)))return ['repository_url','请核对原仓库编号，格式为 VERSIONICS-20XX-四位序号。'];
+ if(r.release_url&&!tagURL(r.release_url,r.repository_url))return ['release_url','请粘贴本仓库的固定版本链接，地址应包含 /releases/tag/ 和具体标签。'];
+ if(r.software_doi&&!doiPattern.test(r.software_doi))return ['software_doi','请核对软件 DOI，格式为 10.四至九位数字/后缀。'];
+ if(!r.article_title)return ['article_title','请填写论文题名。'];
+ if(!r.article_doi&&!r.article_url)return ['article_doi','论文 DOI 和论文网址至少填写一项。'];
+ if(r.article_doi&&!doiPattern.test(r.article_doi))return ['article_doi','请核对论文 DOI，格式为 10.四至九位数字/后缀。'];
+ if(r.article_url&&!checkURL(r.article_url))return ['article_url','论文网址应为完整的 HTTPS 网址。'];
+ if(!r.authors||!r.authors.replace(/;|\s/g,''))return ['authors','请按署名顺序填写作者。'];
+ return null;
+}
+function notice(msg,bad=false){get('notice').textContent=msg;get('notice').className=bad?'error':''}
+function refresh(){
+ const r=read();field('repository_url').value=r.repository_url;
+ get('filename').textContent=(idPattern.test(r.id)?r.id:'VERSIONICS-YYYY-NNNN')+'.json';
+ get('title').textContent=[r.software_name,r.version].filter(Boolean).join(' · ')||'软件名称 · 版本';
+ get('citation').textContent=[r.authors,r.article_title,r.article_doi||r.article_url,r.release_date].filter(Boolean).join('\n')||'关联论文和署名将在此显示。';
+ get('remote').hidden=!r.repository_url;
+ if(r.repository_url){get('repo').href=r.repository_url;get('release').href=r.repository_url+'/releases/new'}
+ else{get('repo').removeAttribute('href');get('release').removeAttribute('href')}
+ get('status').textContent=errorOf(r)?'待完善':'格式通过';
+ get('json').textContent=JSON.stringify(r,null,2);
+ get('original').removeAttribute('aria-invalid');get('original').setCustomValidity('');
+ for(const k of keys){field(k).removeAttribute('aria-invalid');field(k).setCustomValidity('')}
+ notice('');return r;
+}
+function validated(){
+ const r=refresh(),problem=errorOf(r);
+ if(!problem)return r;
+ const [key,msg]=problem,el=key==='repository_url'?get('original'):field(key);
+ notice(msg,true);el.setAttribute('aria-invalid','true');el.setCustomValidity(msg);el.focus();el.reportValidity();return null;
+}
+form.addEventListener('input',()=>{changed=true;refresh()});
+form.addEventListener('submit',e=>e.preventDefault());
+field('id').addEventListener('change',()=>{field('id').value=read().id;refresh()});
+get('download').onclick=()=>{
+ const r=validated();if(!r)return;
+ const url=URL.createObjectURL(new Blob([get('json').textContent+'\n'],{type:'application/json;charset=utf-8'}));
+ const a=document.createElement('a');a.download=r.id+'.json';a.href=url;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);changed=false;notice('已生成本地 JSON，请在 GitHub 目录上传页提交。');
+};
+get('copy').onclick=async()=>{
+ if(!validated())return;
+ try{await navigator.clipboard.writeText(get('json').textContent);notice('已复制到剪贴板。')}
+ catch{get('expand').open=true;const range=document.createRange();range.selectNodeContents(get('json'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);notice('已选中 JSON，请按 Ctrl+C 或 ⌘C 复制。')}
+};
+get('open').onclick=()=>get('importer').click();
+get('importer').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  const rec=JSON.parse(await file.text());
+  if(!rec||Array.isArray(rec)||typeof rec!=='object'||Object.keys(rec).length!==keys.length||keys.some(k=>typeof rec[k]!=='string'))throw Error('请选择本表单导出的单条 JSON 记录，需包含全部 16 个文本字段。');
+  const issue=errorOf(rec);if(issue)throw Error(issue[1]);
+  for(const k of keys){if(field(k).tagName==='INPUT'&&/[\r\n]/.test(rec[k]))throw Error('单行字段包含换行符，请先核对原文件。')}
+  if(changed&&!confirm('导入会覆盖当前尚未下载的内容，是否继续？'))return;
+  for(const k of keys)field(k).value=rec[k];
+  get('original').value=rec.repository_url.slice(prefix.length);
+  changed=false;refresh();notice('已导入 '+rec.id+'，可继续编辑。');window.scrollTo(0,0);
+ }catch(err){const msg=err instanceof SyntaxError?'无法解析 JSON，请检查文件格式。':err.message;notice(msg,true);alert(msg)}
+};
+window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
+refresh();
+</script>
+</body>
+</html>
