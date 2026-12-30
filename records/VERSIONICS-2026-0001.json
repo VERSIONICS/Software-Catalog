@@ -1,0 +1,19 @@
+{
+  "record_type": "software_archive",
+  "id": "VERSIONICS-2026-0001",
+  "software_name": "MolFuzzy",
+  "version": "2.0.11",
+  "authors": "Ruobing Wang; Xingzhi Wang",
+  "orcids": "",
+  "affiliations": "",
+  "article_title": "",
+  "article_doi": "",
+  "article_url": "",
+  "repository_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0001",
+  "release_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0001/releases/tag/v2.0.11",
+  "software_doi": "10.5281/zenodo.23913957",
+  "license": "MIT",
+  "release_date": "2026-11-03",
+  "keywords": "fuzzy decision support; multi-criteria decision making; consensus diagnostics; angular traversal; Python",
+  "summary": "A Python toolkit for scoring alternatives from fuzzy preference matrices. It reports expert consensus and criterion weights, and keeps preference rankings separate from optional angular traversal. This archive includes an installable wheel, a source snapshot and an illustrative example."
+}
