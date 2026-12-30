@@ -1,0 +1,19 @@
+{
+  "record_type": "software_archive",
+  "id": "VERSIONICS-2026-0003",
+  "software_name": "PDMGuard",
+  "version": "1.13.0-r18",
+  "authors": "Shuokai Wang; Bo Zeng",
+  "orcids": "",
+  "affiliations": "",
+  "article_title": "",
+  "article_doi": "",
+  "article_url": "",
+  "repository_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0003",
+  "release_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0003/releases/tag/v1.13.0-r18",
+  "software_doi": "",
+  "license": "MIT",
+  "release_date": "2026-12-30",
+  "keywords": "predictive maintenance; evidence verification; decision audit; synthetic fleet; reproducibility; Python; P4V2; r18",
+  "summary": "Research candidate for checking structured maintenance claims against sensor evidence. PDMGuard records decisions and can replay them from a saved input. Revision r18 uses Python package 1.13.0 and includes a synthetic fleet example."
+}
