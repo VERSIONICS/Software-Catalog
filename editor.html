@@ -62,6 +62,11 @@ ol{margin:12px 0;padding-left:1.35em}li{padding-left:3px;margin:0 0 10px}
 li::marker{color:var(--green);font-weight:600}
 .note{border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:#655026}
 #remote[hidden]{display:none}
+.archive-toggle{margin-top:15px;color:var(--green);cursor:pointer}
+#archive{display:inline-block;vertical-align:middle;width:17px;height:17px;margin:0 8px 2px 0;accent-color:var(--green)}
+#entry.archive .paper-only,#entry:not(.archive) .archive-only{display:none}
+#entry.archive .archive-only{font-size:inherit;color:inherit;margin-left:0;font-weight:inherit}
+#entry.archive b.archive-only{color:var(--red);margin-left:3px}
 [hidden]{display:none!important}
 @media(max-width:860px){.layout{grid-template-columns:1fr;gap:0}aside{position:static}.brand .mark span{display:none}.wrap{width:min(94%,720px)}}
 @media(max-width:580px){.card{padding:17px}.grid{grid-template-columns:1fr;gap:14px}.intro{margin:17px 0}.mark{font-size:16px}.offline{font-size:11px}.brand{padding:15px 0}.intro button{padding:8px 12px}.actions button{flex-basis:100%}}
@@ -74,34 +79,37 @@ li::marker{color:var(--green);font-weight:600}
 </div></header>
 <main class="wrap">
 <div class="line intro">
-<div><h1>软件与论文录入</h1><p class="muted">每篇评审论文对应一个软件版本和一条目录记录。带 * 的项目必填，论文 DOI 和网址至少填写一项。</p></div>
+<div><h1>软件与论文录入</h1><p class="muted">每条记录对应一个软件版本。带 * 的项目必填。默认关联已公开论文，也可单独存档软件。</p></div>
 <button type="button" id="open"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 16v5h18v-5M12 3v13m-5-5 5 5 5-5"/></svg>导入已有 JSON</button>
 <input type="file" id="importer" accept=".json,application/json" hidden>
 </div>
 <div class="layout">
 <form id="entry" autocomplete="off" novalidate>
 <section class="card"><h2><span class="num">01</span>软件信息</h2>
+<label class="archive-toggle"><input id="archive" type="checkbox">仅存档软件版本 · Software archive</label>
+<small class="archive-only">只填写公开的软件信息及开发者。导出时自动清空论文信息、单位和 ORCID。</small>
+<small class="paper-only">关联已公开论文时，论文 DOI 和网址至少填写一项。</small>
 <div class="grid">
-<label>收录编号<b>*</b><span>ID</span><input name="id" required placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>更正原记录时保留编号。新论文请使用新编号。</small></label>
+<label>收录编号<b>*</b><span>ID</span><input name="id" required placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>更正时保留编号。新记录请使用新编号。</small></label>
 <label>软件名称<b>*</b><span>Software name</span><input name="software_name" required></label>
 <label>版本号<b>*</b><span>Version</span><input name="version" required placeholder="例如 v1.0.0"></label>
 <label>版本发布日期<b>*</b><span>Release date</span><input type="date" name="release_date" required min="0001-01-01" max="9999-12-31"></label>
-<label class="wide">原仓库编号<span>Existing repository ID · 选填</span><input id="original" placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>首次收录可留空。若新论文评审了同一软件的新版本，填写最初的仓库编号，保留原论文记录。</small></label>
+<label class="wide">原仓库编号<span>Existing repository ID · 选填</span><input id="original" placeholder="VERSIONICS-YYYY-NNNN" spellcheck="false"><small>首次收录可留空。同一软件的不同版本填写最初的仓库编号，保留旧记录。</small></label>
 <label class="wide">软件仓库<b>*</b><span>Repository · 自动生成</span><input name="repository_url" readonly placeholder="https://github.com/VERSIONICS/…"></label>
-<label class="wide">固定版本链接<span>Release URL</span><input name="release_url" type="url" placeholder="https://github.com/VERSIONICS/…/releases/tag/…" spellcheck="false"><small>填写论文对应的具体版本链接，保留此前的版本标签和附件。</small></label>
-<label>软件 DOI<input name="software_doi" placeholder="10.…/…" spellcheck="false"></label>
-<label>软件许可<span>License</span><input name="license" placeholder="以软件实际许可为准"></label>
+<label class="wide">固定版本链接<b class="archive-only">*</b><span>Release URL</span><input name="release_url" type="url" placeholder="https://github.com/VERSIONICS/…/releases/tag/…" spellcheck="false"><small>填写该版本的固定链接，保留此前的版本标签和附件。</small></label>
+<label>软件 DOI<b class="archive-only">*</b><input name="software_doi" placeholder="10.…/…" spellcheck="false"></label>
+<label>软件许可<b class="archive-only">*</b><span>License</span><input name="license" placeholder="以软件实际许可为准"></label>
 <label class="wide">关键词<span>Keywords</span><input name="keywords" placeholder="多个词可用英文分号分隔"></label>
 <label class="wide">软件简介<span>Summary</span><textarea name="summary" rows="3" placeholder="简述用途、主要功能与适用场景"></textarea></label>
 </div></section>
-<section class="card"><h2><span class="num">02</span>关联论文与作者</h2>
+<section class="card"><h2><span class="num">02</span><span class="paper-only">关联论文与作者</span><span class="archive-only">软件开发者</span></h2>
 <div class="grid">
-<label class="wide">论文题名<b>*</b><span>Article title</span><textarea name="article_title" rows="2" required></textarea></label>
-<label>论文 DOI<span>与论文网址二选一或全填</span><input name="article_doi" spellcheck="false" placeholder="10.…/…"></label>
-<label>论文网址<span>Article URL</span><input name="article_url" type="url" spellcheck="false" placeholder="https://"></label>
-<label class="wide">作者姓名<b>*</b><span>Authors</span><input name="authors" required placeholder="按论文署名顺序，用英文分号 ; 分隔"></label>
-<label class="wide">作者 ORCID<span>ORCID iDs</span><input name="orcids" placeholder="按作者顺序，用英文分号分隔"></label>
-<label class="wide">作者单位<span>Affiliations</span><input name="affiliations" placeholder="请按已公开的署名信息填写"></label>
+<label class="wide paper-only">论文题名<b>*</b><span>Article title</span><textarea name="article_title" rows="2" required></textarea></label>
+<label class="paper-only">论文 DOI<span>与论文网址二选一或全填</span><input name="article_doi" spellcheck="false" placeholder="10.…/…"></label>
+<label class="paper-only">论文网址<span>Article URL</span><input name="article_url" type="url" spellcheck="false" placeholder="https://"></label>
+<label class="wide"><span class="paper-only" style="font:inherit;color:inherit;margin:0">作者姓名</span><span class="archive-only">开发者姓名</span><b>*</b><span class="paper-only">Authors</span><input name="authors" required placeholder="按公开署名顺序，用英文分号 ; 分隔"></label>
+<label class="wide paper-only">作者 ORCID<span>ORCID iDs</span><input name="orcids" placeholder="按作者顺序，用英文分号分隔"></label>
+<label class="wide paper-only">作者单位<span>Affiliations</span><input name="affiliations" placeholder="请按已公开的署名信息填写"></label>
 </div>
 </section>
 </form>
@@ -132,6 +140,10 @@ li::marker{color:var(--green);font-weight:600}
 'use strict';
 const get=id=>document.getElementById(id),form=get('entry'),field=key=>form.elements.namedItem(key);
 const keys=['id','software_name','version','authors','orcids','affiliations','article_title','article_doi','article_url','repository_url','release_url','software_doi','license','release_date','keywords','summary'];
+const paperFields=['article_title','article_doi','article_url','affiliations','orcids'];
+const isArchive=r=>r.record_type==='software_archive';
+const validShape=r=>r&&typeof r==='object'&&!Array.isArray(r)&&
+ Object.keys(r).length===keys.length+(isArchive(r)?1:0)&&keys.every(k=>typeof r[k]==='string');
 const idPattern=/^VERSIONICS-20\d{2}-\d{4}$/,doiPattern=/^10\.\d{4,9}\/\S+$/i;
 const prefix='https://github.com/VERSIONICS/';
 const repoFor=id=>idPattern.test(id)?prefix+id:'';
@@ -147,6 +159,7 @@ function read(){
  rec.id=rec.id.toUpperCase();rec.repository_url=repoFor(get('original').value.trim().toUpperCase()||rec.id);
  rec.authors=rec.authors.replace(/；/g,';');
  for(const k of ['article_doi','software_doi'])rec[k]=normalizeDoi(rec[k]);
+ if(get('archive').checked){rec.record_type='software_archive';for(const k of paperFields)rec[k]=''}
  return rec;
 }
 function checkURL(s){
@@ -161,6 +174,14 @@ function errorOf(r){
  if(!r.repository_url||r.repository_url!==repoFor(r.repository_url.slice(prefix.length)))return ['repository_url','请核对原仓库编号，格式为 VERSIONICS-20XX-四位序号。'];
  if(r.release_url&&!tagURL(r.release_url,r.repository_url))return ['release_url','请粘贴本仓库的固定版本链接，地址应包含 /releases/tag/ 和具体标签。'];
  if(r.software_doi&&!doiPattern.test(r.software_doi))return ['software_doi','请核对软件 DOI，格式为 10.四至九位数字/后缀。'];
+ if(isArchive(r)){
+  if(paperFields.some(k=>r[k]!==''))return ['article_title','软件存档中的论文信息、单位和 ORCID 必须留空。'];
+  if(!r.release_url.trim())return ['release_url','请填写固定版本链接。'];
+  if(!r.software_doi.trim())return ['software_doi','请填写该版本的软件 DOI。'];
+  if(!r.license.trim())return ['license','请填写软件许可。'];
+  if(!r.authors.replace(/;|\s/g,''))return ['authors','请按软件署名填写开发者。'];
+  return null;
+ }
  if(!r.article_title)return ['article_title','请填写论文题名。'];
  if(!r.article_doi&&!r.article_url)return ['article_doi','论文 DOI 和论文网址至少填写一项。'];
  if(r.article_doi&&!doiPattern.test(r.article_doi))return ['article_doi','请核对论文 DOI，格式为 10.四至九位数字/后缀。'];
@@ -171,9 +192,12 @@ function errorOf(r){
 function notice(msg,bad=false){get('notice').textContent=msg;get('notice').className=bad?'error':''}
 function refresh(){
  const r=read();field('repository_url').value=r.repository_url;
+ form.className=isArchive(r)?'archive':'';
+ for(const k of paperFields)field(k).disabled=isArchive(r);
+ for(const k of ['license','release_url','software_doi'])field(k).required=isArchive(r);
  get('filename').textContent=(idPattern.test(r.id)?r.id:'VERSIONICS-YYYY-NNNN')+'.json';
  get('title').textContent=[r.software_name,r.version].filter(Boolean).join(' · ')||'软件名称 · 版本';
- get('citation').textContent=[r.authors,r.article_title,r.article_doi||r.article_url,r.release_date].filter(Boolean).join('\n')||'关联论文和署名将在此显示。';
+ get('citation').textContent=isArchive(r)?['Software archive',r.authors,r.software_doi,r.release_date].filter(Boolean).join('\n'):[r.authors,r.article_title,r.article_doi||r.article_url,r.release_date].filter(Boolean).join('\n')||'关联论文和署名将在此显示。';
  get('remote').hidden=!r.repository_url;
  if(r.repository_url){get('repo').href=r.repository_url;get('release').href=r.repository_url+'/releases/new'}
  else{get('repo').removeAttribute('href');get('release').removeAttribute('href')}
@@ -208,10 +232,11 @@ get('importer').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  try{
   const rec=JSON.parse(await file.text());
-  if(!rec||Array.isArray(rec)||typeof rec!=='object'||Object.keys(rec).length!==keys.length||keys.some(k=>typeof rec[k]!=='string'))throw Error('请选择本表单导出的单条 JSON 记录，需包含全部 16 个文本字段。');
+  if(!validShape(rec))throw Error('请选择完整的论文关联记录或软件存档 JSON 文件。');
   const issue=errorOf(rec);if(issue)throw Error(issue[1]);
   for(const k of keys){if(field(k).tagName==='INPUT'&&/[\r\n]/.test(rec[k]))throw Error('单行字段包含换行符，请先核对原文件。')}
   if(changed&&!confirm('导入会覆盖当前尚未下载的内容，是否继续？'))return;
+  get('archive').checked=isArchive(rec);
   for(const k of keys)field(k).value=rec[k];
   get('original').value=rec.repository_url.slice(prefix.length);
   changed=false;refresh();notice('已导入 '+rec.id+'，可继续编辑。');window.scrollTo(0,0);

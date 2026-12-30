@@ -29,7 +29,7 @@ footer{margin:28px auto 36px;border-top:1px solid #cddce3;padding-top:16px}
 </style></head>
 <body>
 <header><div><nav><div class="brand"><svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><path d="M0 2h7l8 15L23 2h7L16 27h-2z" fill="#79e4c6"/><path d="M10 2h10l-5 9z" fill="white"/></svg>VERSIONICS</div><a href="./editor.html">编辑录入 ↗</a></nav>
-<h1>Research Software Repository</h1><p>Find the software version behind a VERSIONICS article, its source code and its citation.</p></div></header>
+<h1>Research Software Repository</h1><p>Find archived software releases, source code, citations and linked VERSIONICS articles.</p></div></header>
 <main>
 <div class="controls">
 <label class="query">Search the catalog<input type="search" id="q" placeholder="Software, article, author, keyword, DOI or ID" autocomplete="off"></label>
@@ -46,6 +46,10 @@ footer{margin:28px auto 36px;border-top:1px solid #cddce3;padding-top:16px}
 'use strict';
 const el=id=>document.getElementById(id);
 const keys=['id','software_name','version','authors','orcids','affiliations','article_title','article_doi','article_url','repository_url','release_url','software_doi','license','release_date','keywords','summary'];
+const paperFields=['article_title','article_doi','article_url','affiliations','orcids'];
+const isArchive=r=>r.record_type==='software_archive';
+const validShape=r=>r&&typeof r==='object'&&!Array.isArray(r)&&
+ Object.keys(r).length===keys.length+(isArchive(r)?1:0)&&keys.every(k=>typeof r[k]==='string');
 const idPattern=/^VERSIONICS-20\d{2}-\d{4}$/,doiPattern=/^10\.\d{4,9}\/\S+$/i;
 const prefix='https://github.com/VERSIONICS/';
 const repoFor=id=>idPattern.test(id)?prefix+id:'';
@@ -66,6 +70,14 @@ function errorOf(r){
  if(!r.repository_url||r.repository_url!==repoFor(r.repository_url.slice(prefix.length)))return ['repository_url','请核对原仓库编号，格式为 VERSIONICS-20XX-四位序号。'];
  if(r.release_url&&!tagURL(r.release_url,r.repository_url))return ['release_url','请粘贴本仓库的固定版本链接，地址应包含 /releases/tag/ 和具体标签。'];
  if(r.software_doi&&!doiPattern.test(r.software_doi))return ['software_doi','请核对软件 DOI，格式为 10.四至九位数字/后缀。'];
+ if(isArchive(r)){
+  if(paperFields.some(k=>r[k]!==''))return ['article_title','软件存档中的论文信息、单位和 ORCID 必须留空。'];
+  if(!r.release_url.trim())return ['release_url','请填写固定版本链接。'];
+  if(!r.software_doi.trim())return ['software_doi','请填写该版本的软件 DOI。'];
+  if(!r.license.trim())return ['license','请填写软件许可。'];
+  if(!r.authors.replace(/;|\s/g,''))return ['authors','请按软件署名填写开发者。'];
+  return null;
+ }
  if(!r.article_title)return ['article_title','请填写论文题名。'];
  if(!r.article_doi&&!r.article_url)return ['article_doi','论文 DOI 和论文网址至少填写一项。'];
  if(r.article_doi&&!doiPattern.test(r.article_doi))return ['article_doi','请核对论文 DOI，格式为 10.四至九位数字/后缀。'];
@@ -83,16 +95,17 @@ function link(parent,name,url){
 const doiUrl=d=>'https://doi.org/'+encodeURIComponent(d).replace(/%2F/g,'/');
 function card(r){
  const a=node('article',''),top=node('div','');top.className='line';
- top.append(node('code',r.id),node('small','Released '+r.release_date));a.append(top,node('h2',r.software_name+' · '+r.version));
+ top.append(node('code',r.id));if(isArchive(r))top.append(node('strong','Software archive'));top.append(node('small','Released '+r.release_date));a.append(top,node('h2',r.software_name+' · '+r.version));
  if(r.summary)a.append(node('p',r.summary));
- a.append(node('h3',r.article_title),node('p',r.authors));
+ if(isArchive(r))a.append(node('p','Software creators · '+r.authors));
+ else a.append(node('h3',r.article_title),node('p',r.authors));
  if(r.article_doi)a.append(node('small','Article DOI · '+r.article_doi));
  const extra=node('details','');extra.append(node('summary','Record details'));
  for(const [name,k] of [['ORCID','orcids'],['Affiliations','affiliations'],['Keywords','keywords'],['License','license'],['Software DOI','software_doi']])if(r[k])extra.append(node('p',name+' · '+r[k]));
  if(extra.children.length>1)a.append(extra);
  const links=node('div','');links.className='links';
  link(links,'Repository ↗',r.repository_url);link(links,'Release ↗',r.release_url);
- link(links,'Article ↗',r.article_url||doiUrl(r.article_doi));if(r.software_doi)link(links,'Software DOI ↗',doiUrl(r.software_doi));a.append(links);return a
+ if(!isArchive(r))link(links,'Article ↗',r.article_url||doiUrl(r.article_doi));if(r.software_doi)link(links,'Software DOI ↗',doiUrl(r.software_doi));a.append(links);return a
 }
 function draw(){
  const q=el('q').value.toLowerCase().trim().split(/\s+/),year=el('year').value;
@@ -101,7 +114,7 @@ function draw(){
  el('list').replaceChildren(...matches.slice(0,limit).map(card));el('more').hidden=matches.length<=limit;
  if(!matches.length){
   const box=node('div','');box.className='empty';
-  box.append(node('h2',all.length?'No matching records':message==='Published catalog'?'No releases have been published yet':'No records loaded'),node('p',all.length?'Try another term or clear the year filter.':message==='Published catalog'?'Each catalog entry will link the article to its reviewed software version.':'Open catalog JSON files here, or use 编辑录入 to prepare the first record.'));el('list').append(box)
+  box.append(node('h2',all.length?'No matching records':message==='Published catalog'?'No releases have been published yet':'No records loaded'),node('p',all.length?'Try another term or clear the year filter.':message==='Published catalog'?'Published software releases will appear here.':'Open catalog JSON files here, or use 编辑录入 to prepare the first record.'));el('list').append(box)
  }
 }
 function reset(){limit=25;el('q').value='';el('year').value='';draw()}
@@ -112,7 +125,7 @@ async function load(entries,source,run){
    let e=entries[pos++];
    try{
     const r=JSON.parse(await e.text());
-    if(!r||Array.isArray(r)||Object.keys(r).length!==keys.length||keys.some(k=>typeof r[k]!=='string')||errorOf(r)||e.name!==r.id+'.json')throw Error();
+    if(!validShape(r)||errorOf(r)||(source!=='Local selection'&&e.name!==r.id+'.json'))throw Error();
     if(good.has(r.id)||conflict.has(r.id)){good.delete(r.id);conflict.add(r.id);throw Error()}
     good.set(r.id,r)
    }catch{bad.push(e.name)}
@@ -134,9 +147,12 @@ async function init(){
  const run=++epoch;el('status').textContent='Loading records…';
  async function readFile(path){const r=await fetch('./'+path,{credentials:'omit',redirect:'error'});if(!r.ok)throw Error();return r.text()}
  try{
-  const files=(await readFile('directory.txt')).trim().split(/\s+/).filter(Boolean);
-  if(files.some(f=>!/^\/records\/VERSIONICS-20\d{2}-\d{4}\.json$/.test(f)))throw Error();
-  await load(files.map(f=>({name:f.slice(9),text:()=>readFile(f.slice(1))})),'Published catalog',run)
+  const files=(await readFile('directory.txt')).split(/\r?\n/).map(f=>f.trim()).filter(Boolean);
+  const entries=[...new Set(files)].map(f=>{
+   if(!/^\/records\/VERSIONICS-20\d{2}-\d{4}\.json$/.test(f))return {name:f,text:()=>{throw Error()}};
+   return {name:f.slice(9),text:()=>readFile(f.slice(1))};
+  });
+  await load(entries,'Published catalog',run)
  }catch{if(epoch===run){message='The public index is unavailable. Open local records to continue.';el('status').className='warn';draw()}}
 }
 init();
