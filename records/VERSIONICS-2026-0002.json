@@ -1,0 +1,19 @@
+{
+  "record_type": "software_archive",
+  "id": "VERSIONICS-2026-0002",
+  "software_name": "vpg-abpre-toolkit",
+  "version": "0.1.19",
+  "authors": "Chuanhao Nie; Chengyang Nie",
+  "orcids": "",
+  "affiliations": "",
+  "article_title": "",
+  "article_doi": "",
+  "article_url": "",
+  "repository_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0002",
+  "release_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0002/releases/tag/v0.1.19",
+  "software_doi": "",
+  "license": "MIT",
+  "release_date": "2026-12-30",
+  "keywords": "carbon-aware dispatch; virtual power grids; conditional value at risk; operation costs; message size; Python; Solidity",
+  "summary": "Research release candidate for comparing two carbon-pricing models on synthetic dispatch scenarios, estimating operation costs and accounting for message sizes. Includes a Python package, a reproducible example and a reference Solidity contract."
+}
