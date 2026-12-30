@@ -86,7 +86,7 @@ function errorOf(r){
  return null;
 }
 
-let all=[],message='',limit=25,epoch=0;
+let all=[],message='',limit=25,epoch=0,selectedId='';
 const node=(tag,s)=>{let n=document.createElement(tag);n.textContent=s;return n};
 function link(parent,name,url){
  if(!checkURL(url))return;
@@ -104,12 +104,13 @@ function card(r){
  for(const [name,k] of [['ORCID','orcids'],['Affiliations','affiliations'],['Keywords','keywords'],['License','license'],['Software DOI','software_doi']])if(r[k])extra.append(node('p',name+' · '+r[k]));
  if(extra.children.length>1)a.append(extra);
  const links=node('div','');links.className='links';
+ if(message.startsWith('Published catalog'))link(links,'Record link ↗','https://versionics.github.io/Software-Catalog/?id='+r.id);
  link(links,'Repository ↗',r.repository_url);link(links,'Release ↗',r.release_url);
  if(!isArchive(r))link(links,'Article ↗',r.article_url||doiUrl(r.article_doi));if(r.software_doi)link(links,'Software DOI ↗',doiUrl(r.software_doi));a.append(links);return a
 }
 function draw(){
  const q=el('q').value.toLowerCase().trim().split(/\s+/),year=el('year').value;
- const matches=all.filter(r=>r.release_date.startsWith(year)&&q.every(t=>Object.values(r).join(' ').toLowerCase().includes(t)));
+ const matches=all.filter(r=>(!selectedId||r.id===selectedId)&&r.release_date.startsWith(year)&&q.every(t=>Object.values(r).join(' ').toLowerCase().includes(t)));
  el('status').textContent=matches.length+' of '+all.length+' records · '+message;
  el('list').replaceChildren(...matches.slice(0,limit).map(card));el('more').hidden=matches.length<=limit;
  if(!matches.length){
@@ -117,7 +118,11 @@ function draw(){
   box.append(node('h2',all.length?'No matching records':message==='Published catalog'?'No releases have been published yet':'No records loaded'),node('p',all.length?'Try another term or clear the year filter.':message==='Published catalog'?'Published software releases will appear here.':'Open catalog JSON files here, or use 编辑录入 to prepare the first record.'));el('list').append(box)
  }
 }
-function reset(){limit=25;el('q').value='';el('year').value='';draw()}
+function clearRecordLink(){
+ if(selectedId&&location.protocol==='https:')history.replaceState(null,'',location.pathname);
+ selectedId='';
+}
+function reset(){clearRecordLink();limit=25;el('q').value='';el('year').value='';draw()}
 async function load(entries,source,run){
  const good=new Map(),bad=[],conflict=new Set();let pos=0;
  async function worker(){
@@ -141,18 +146,21 @@ async function load(entries,source,run){
 }
 el('open').onclick=()=>el('files').click();
 el('files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length)load(files,'Local selection',++epoch)};
-el('reset').onclick=reset;el('year').onchange=el('q').oninput=()=>{limit=25;draw()};el('more').onclick=()=>{limit+=25;draw()};
+el('reset').onclick=reset;el('year').onchange=el('q').oninput=()=>{clearRecordLink();limit=25;draw()};el('more').onclick=()=>{limit+=25;draw()};
 async function init(){
  if(location.protocol==='file:'){message='Offline collection · 离线检索';draw();return}
  const run=++epoch;el('status').textContent='Loading records…';
- async function readFile(path){const r=await fetch('./'+path,{credentials:'omit',redirect:'error'});if(!r.ok)throw Error();return r.text()}
+ async function readFile(path){const r=await fetch('./'+path,{cache:'no-cache',credentials:'omit',redirect:'error'});if(!r.ok)throw Error();return r.text()}
  try{
-  const files=(await readFile('directory.txt')).split(/\r?\n/).map(f=>f.trim()).filter(Boolean);
+  // Limit stale copies of the small Pages index while keeping record URLs stable.
+  const files=(await readFile('directory.txt?v='+Math.floor(Date.now()/60000))).split(/\r?\n/).map(f=>f.trim()).filter(Boolean);
   const entries=[...new Set(files)].map(f=>{
    if(!/^\/records\/VERSIONICS-20\d{2}-\d{4}\.json$/.test(f))return {name:f,text:()=>{throw Error()}};
    return {name:f.slice(9),text:()=>readFile(f.slice(1))};
   });
   await load(entries,'Published catalog',run)
+  const id=new URLSearchParams(location.search).get('id');
+  if(epoch===run&&idPattern.test(id)){selectedId=id;el('q').value=id;draw()}
  }catch{if(epoch===run){message='The public index is unavailable. Open local records to continue.';el('status').className='warn';draw()}}
 }
 init();
