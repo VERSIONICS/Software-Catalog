@@ -11,7 +11,7 @@
   "article_url": "",
   "repository_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0003",
   "release_url": "https://github.com/VERSIONICS/VERSIONICS-2026-0003/releases/tag/v1.13.0-r18",
-  "software_doi": "",
+  "software_doi": "10.5281/zenodo.25819488",
   "license": "MIT",
   "release_date": "2026-12-30",
   "keywords": "predictive maintenance; evidence verification; decision audit; synthetic fleet; reproducibility; Python; P4V2; r18",
